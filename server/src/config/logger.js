@@ -1,0 +1,26 @@
+import pino from 'pino';
+import { env, isDev } from './env.js';
+
+export const logger = pino({
+  level: env.NODE_ENV === 'test' ? 'silent' : isDev ? 'debug' : 'info',
+  transport: isDev
+    ? {
+        target: 'pino-pretty',
+        options: { colorize: true, translateTime: 'SYS:standard', ignore: 'pid,hostname' },
+      }
+    : undefined,
+  redact: {
+    paths: [
+      'req.headers.cookie',
+      'req.headers.authorization',
+      'res.headers["set-cookie"]',
+      '*.password',
+      '*.passwordHash',
+      '*.token',
+      '*.secret',
+      '*.apiKey',
+      '*.MONGODB_URI',
+    ],
+    censor: '[redacted]',
+  },
+});

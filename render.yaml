@@ -1,0 +1,84 @@
+services:
+  - type: web
+    name: zaman-portfolio-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start -w server
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: CLIENT_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: COOKIE_NAME
+        value: portfolio_token
+      - key: COOKIE_SECURE
+        value: true
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: OWNER_NAME
+        sync: false
+      - key: OWNER_HEADLINE
+        sync: false
+      - key: OWNER_SHORT_INTRO
+        sync: false
+      - key: OWNER_ABOUT
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_PHONE
+        sync: false
+      - key: OWNER_LOCATION
+        sync: false
+      - key: OWNER_SHOW_LOCATION
+        value: "false"
+      - key: SOCIAL_GITHUB
+        sync: false
+      - key: SOCIAL_LINKEDIN
+        sync: false
+      - key: SOCIAL_FACEBOOK
+        sync: false
+      - key: SOCIAL_X
+        sync: false
+      - key: SOCIAL_WEBSITE
+        sync: false
+      - key: SITE_PUBLIC_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: portfolio
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: CHAT_PROVIDER
+        value: gemini
+      - key: CHAT_DAILY_LIMIT
+        value: "30"
+      - key: CHAT_GLOBAL_DAILY_LIMIT
+        value: "200"
+      - key: CHAT_MAX_MESSAGE_LENGTH
+        value: "1000"
