@@ -9,9 +9,9 @@
     "start:local": "node --env-file=.env src/server.js",
     "lint": "node scripts/check-syntax.mjs",
     "test": "node --test",
-    "seed:admin": "node --env-file=.env src/scripts/seed-admin.js",
-    "seed:content": "node --env-file=.env src/scripts/seed-content.js",
-    "content:apply": "node --env-file=.env src/scripts/apply-owner-content.js"
+    "seed:admin": "node --env-file-if-exists=.env src/scripts/seed-admin.js",
+    "seed:content": "node --env-file-if-exists=.env src/scripts/seed-content.js",
+    "content:apply": "node --env-file-if-exists=.env src/scripts/apply-owner-content.js"
   },
   "dependencies": {
     "argon2": "^0.41.1",

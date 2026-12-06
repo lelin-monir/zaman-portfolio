@@ -9,7 +9,7 @@ async function main() {
   const name = env.ADMIN_NAME || 'Admin';
 
   if (!email || !password) {
-    console.error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in server/.env');
+    console.error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in the environment (server/.env locally, host env in production).');
     process.exit(1);
   }
   if (password.length < 10) {
