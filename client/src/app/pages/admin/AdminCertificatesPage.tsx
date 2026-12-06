@@ -55,7 +55,7 @@ export function AdminCertificatesPage() {
               </div>
               <div className="flex gap-3 text-sm">
                 <button className="text-accent hover:underline" onClick={() => setEditing({ ...c })}>Edit</button>
-                <button className="text-red-600 hover:underline" onClick={() => { if (confirm('Delete this certificate?')) del.mutate(c._id); }}>Delete</button>
+                <button className="text-[#ff9a8c] hover:underline" onClick={() => { if (confirm('Delete this certificate?')) del.mutate(c._id); }}>Delete</button>
               </div>
             </div>
           ))}

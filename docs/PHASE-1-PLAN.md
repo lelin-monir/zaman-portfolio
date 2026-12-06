@@ -1,8 +1,10 @@
 # Phase 1 — Inspection & Architecture Plan
 
-> Project: Personal portfolio + admin CMS for Md. Moniruzzaman (Zaman)
+> Project: Personal portfolio + admin CMS for Mohmmad Monir
 > Target: `https://zaman.gt.tc/` (domain decision pending)
 > Date: 2026-12-05
+>
+> Note: the visual layer was later restyled to a fixed-sidebar, dark charcoal + lime design. The architecture, API, and CMS described here are unchanged.
 
 ---
 

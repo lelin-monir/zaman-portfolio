@@ -89,7 +89,7 @@ export function AdminSettingsPage() {
         <section className="card p-6 space-y-4">
           <h2 className="font-display text-xl">Media</h2>
           <p className="text-sm text-muted">Uploads go to Cloudinary from the server. Requires <code>CLOUDINARY_*</code> in <code>server/.env</code>.</p>
-          {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
+          {uploadError && <p className="text-sm text-[#ff9a8c]">{uploadError}</p>}
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <label className={label}>Profile image</label>
@@ -97,7 +97,7 @@ export function AdminSettingsPage() {
               {form.profileImage?.url && (
                 <div className="mt-3 flex items-center gap-3">
                   <img src={form.profileImage.url} alt="" className="h-24 w-24 rounded-xl object-cover ring-1 ring-line" />
-                  <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => set('profileImage', { url: '', publicId: '', alt: '' })}>Remove</button>
+                  <button type="button" className="text-sm text-[#ff9a8c] hover:underline" onClick={() => set('profileImage', { url: '', publicId: '', alt: '' })}>Remove</button>
                 </div>
               )}
             </div>
@@ -107,7 +107,7 @@ export function AdminSettingsPage() {
               {form.resume?.url && (
                 <div className="mt-3 flex items-center gap-3">
                   <a href={form.resume.url} target="_blank" rel="noreferrer" className="text-sm text-accent hover:underline">{form.resume.fileName || 'Current CV'}</a>
-                  <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => set('resume', { url: '', publicId: '', fileName: '' })}>Remove</button>
+                  <button type="button" className="text-sm text-[#ff9a8c] hover:underline" onClick={() => set('resume', { url: '', publicId: '', fileName: '' })}>Remove</button>
                 </div>
               )}
             </div>
@@ -119,7 +119,7 @@ export function AdminSettingsPage() {
               {form.logo?.url && (
                 <div className="mt-3 flex items-center gap-3">
                   <img src={form.logo.url} alt="" className="h-12 w-auto max-w-[160px] rounded-lg object-contain ring-1 ring-line" />
-                  <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => set('logo', { url: '', publicId: '', alt: '' })}>Remove</button>
+                  <button type="button" className="text-sm text-[#ff9a8c] hover:underline" onClick={() => set('logo', { url: '', publicId: '', alt: '' })}>Remove</button>
                 </div>
               )}
             </div>
@@ -129,7 +129,7 @@ export function AdminSettingsPage() {
               {form.favicon?.url && (
                 <div className="mt-3 flex items-center gap-3">
                   <img src={form.favicon.url} alt="" className="h-10 w-10 rounded-lg object-contain ring-1 ring-line" />
-                  <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => set('favicon', { url: '', publicId: '', alt: '' })}>Remove</button>
+                  <button type="button" className="text-sm text-[#ff9a8c] hover:underline" onClick={() => set('favicon', { url: '', publicId: '', alt: '' })}>Remove</button>
                 </div>
               )}
             </div>
@@ -171,7 +171,7 @@ export function AdminSettingsPage() {
             {form.seoDefaults?.ogImage?.url && (
               <div className="mt-3 flex items-center gap-3">
                 <img src={form.seoDefaults.ogImage.url} alt="" className="h-20 w-36 rounded-lg object-cover ring-1 ring-line" />
-                <button type="button" className="text-sm text-red-600 hover:underline" onClick={() => set('seoDefaults.ogImage', { url: '', publicId: '', alt: '' })}>Remove</button>
+                <button type="button" className="text-sm text-[#ff9a8c] hover:underline" onClick={() => set('seoDefaults.ogImage', { url: '', publicId: '', alt: '' })}>Remove</button>
               </div>
             )}
           </div>
@@ -191,8 +191,8 @@ export function AdminSettingsPage() {
 
         <div className="flex items-center gap-4">
           <Button onClick={() => mut.mutate(form)} disabled={mut.isPending}>{mut.isPending ? 'Saving…' : 'Save settings'}</Button>
-          {saved && <span className="text-sm text-teal-700">Saved.</span>}
-          {mut.isError && <span className="text-sm text-red-600">Save failed.</span>}
+          {saved && <span className="text-sm text-accent-deep">Saved.</span>}
+          {mut.isError && <span className="text-sm text-[#ff9a8c]">Save failed.</span>}
         </div>
       </div>
     </div>

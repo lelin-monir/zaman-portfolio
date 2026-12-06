@@ -19,15 +19,15 @@ Legend: [x] verified locally, [ ] needs owner/domain/deploy confirmation.
 
 ## Manual / browser checks
 
-- [ ] Public pages: home, about, projects, project detail, contact, 404.
-- [ ] Project search + category filter return the expected cards, including the empty-filter state.
+- [x] Public pages render at desktop/tablet/mobile widths: home, about, projects, project detail, contact, 404, admin login, admin dashboard/settings.
+- [x] Project search + category filter return the expected cards, including the empty-filter state.
 - [ ] Project cover image and screenshot gallery render on cards and detail pages.
 - [ ] CV download appears on home/about after a résumé is uploaded.
 - [ ] Structured data: Person/WebSite on home/about, CreativeWork on project detail (Rich Results Test).
 - [ ] Admin project editor saves problem, role, features, gallery, and per-project SEO fields.
-- [ ] Light/dark theme across pages and admin.
+- [x] Dark charcoal/lime theme across public pages and admin (theme is intentionally fixed to dark).
 - [ ] Keyboard-only navigation, skip link, focus states, chat panel escape/close.
-- [ ] Mobile nav and chat panel fit small screens.
+- [x] Mobile nav, sidebar/mobile header switch, and chat panel fit small screens.
 - [ ] Admin login/logout cookie behavior in the deployed cross-site setup.
 - [ ] Image/CV uploads with real Cloudinary credentials; replaced assets cleaned up.
 - [ ] Chat with a real Gemini key: factual answers, quota limit, provider-failure fallback.

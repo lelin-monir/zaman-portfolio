@@ -60,7 +60,7 @@ export function AdminChatFAQsPage() {
               </div>
               <div className="flex gap-3 text-sm">
                 <button className="text-accent hover:underline" onClick={() => setEditing({ ...f })}>Edit</button>
-                <button className="text-red-600 hover:underline" onClick={() => { if (confirm('Delete this FAQ?')) del.mutate(f._id); }}>Delete</button>
+                <button className="text-[#ff9a8c] hover:underline" onClick={() => { if (confirm('Delete this FAQ?')) del.mutate(f._id); }}>Delete</button>
               </div>
             </div>
           ))}

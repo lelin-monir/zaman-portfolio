@@ -11,11 +11,13 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = 'portfolio-theme';
 
+/**
+ * The public site and dashboard intentionally use the dark charcoal/lime theme
+ * only. The provider stays in place so older components can still read the
+ * theme, but it always resolves to dark.
+ */
 function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -23,15 +25,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    window.localStorage.setItem(STORAGE_KEY, theme);
-  }, [theme]);
+    root.classList.add('dark');
+    window.localStorage.setItem(STORAGE_KEY, 'dark');
+  }, []);
 
   const value = useMemo(
     () => ({
       theme,
       setTheme,
-      toggle: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
+      toggle: () => setTheme('dark'),
     }),
     [theme]
   );

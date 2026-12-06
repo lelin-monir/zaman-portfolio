@@ -78,10 +78,10 @@ export function ChatWidget() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-4 z-50 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
+        <div className="fixed bottom-24 right-4 z-50 flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-lift">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div>
-              <p className="text-sm font-semibold text-ink">Portfolio assistant</p>
+              <p className="text-sm font-extrabold text-ink">Portfolio assistant</p>
               <p className="text-xs text-muted">Answers from verified content only</p>
             </div>
             <button
@@ -100,7 +100,7 @@ export function ChatWidget() {
                 key={i}
                 className={
                   m.role === 'user'
-                    ? 'ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-accent px-4 py-2.5 text-sm text-white'
+                    ? 'ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-accent px-4 py-2.5 text-sm text-[#080a08]'
                     : 'mr-auto max-w-[90%] rounded-2xl rounded-bl-sm bg-surface-2 px-4 py-2.5 text-sm text-ink'
                 }
               >
@@ -112,7 +112,7 @@ export function ChatWidget() {
                 <Loader2 size={15} className="animate-spin" /> Thinking…
               </div>
             )}
-            {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p className="text-xs text-[#ffb4aa]">{error}</p>}
             <div ref={endRef} />
           </div>
 
@@ -122,12 +122,12 @@ export function ChatWidget() {
               onChange={(e) => setInput(e.target.value)}
               maxLength={1000}
               placeholder="Ask a question…"
-              className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2.5 text-sm text-ink outline-none focus:border-accent"
+              className="min-w-0 flex-1 rounded border border-line bg-bg px-3 py-2.5 text-sm text-ink outline-none focus:border-accent"
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              className="rounded-xl bg-accent p-2.5 text-white disabled:opacity-50"
+              className="rounded bg-accent p-2.5 text-[#080a08] disabled:opacity-50"
               aria-label="Send message"
             >
               <Send size={16} />
@@ -139,7 +139,7 @@ export function ChatWidget() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-5 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-medium text-white shadow-lift transition hover:opacity-90"
+        className="fixed bottom-5 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-bold text-[#080a08] shadow-lift transition hover:opacity-90"
         aria-label={open ? 'Close assistant' : 'Open assistant'}
       >
         {open ? <X size={18} /> : <MessageCircle size={18} />}

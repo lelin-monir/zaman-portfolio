@@ -154,14 +154,14 @@ export function AdminProjectsPage() {
             <label className={label}>Cover image</label>
             <input type="file" accept="image/*" disabled={uploading} className="mt-2 block w-full text-sm text-muted" onChange={e => onCover(e.target.files?.[0])} />
             {uploading && <p className="mt-1 text-xs text-muted">Uploading…</p>}
-            {uploadError && <p className="mt-1 text-xs text-red-600">{uploadError}</p>}
+            {uploadError && <p className="mt-1 text-xs text-[#ff9a8c]">{uploadError}</p>}
             {editing.coverImage?.url && (
               <div className="relative mt-3 inline-block">
                 <img src={editing.coverImage.url} alt="" className="h-28 w-44 rounded-xl object-cover ring-1 ring-line" />
                 <button
                   type="button"
                   onClick={() => setEditing({ ...editing, coverImage: { url: '', publicId: '', alt: '' } })}
-                  className="absolute -right-2 -top-2 rounded-full bg-surface p-1 text-red-600 ring-1 ring-line"
+                  className="absolute -right-2 -top-2 rounded-full bg-surface p-1 text-[#ff9a8c] ring-1 ring-line"
                   aria-label="Remove cover image"
                 >
                   <X size={14} />
@@ -192,7 +192,7 @@ export function AdminProjectsPage() {
                     <button
                       type="button"
                       onClick={() => removeGalleryItem(m.url)}
-                      className="absolute -right-1.5 -top-1.5 rounded-full bg-surface p-1 text-red-600 ring-1 ring-line"
+                      className="absolute -right-1.5 -top-1.5 rounded-full bg-surface p-1 text-[#ff9a8c] ring-1 ring-line"
                       aria-label="Remove screenshot"
                     >
                       <X size={12} />
@@ -224,7 +224,7 @@ export function AdminProjectsPage() {
             <Button onClick={() => save.mutate(editing)} disabled={save.isPending || !editing.title}>{save.isPending ? 'Saving…' : 'Save'}</Button>
             <Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
           </div>
-          {save.isError && <p className="text-sm text-red-600">Save failed. Check required fields / unique slug.</p>}
+          {save.isError && <p className="text-sm text-[#ff9a8c]">Save failed. Check required fields / unique slug.</p>}
         </div>
       )}
 
@@ -245,7 +245,7 @@ export function AdminProjectsPage() {
               </div>
               <div className="flex gap-3 text-sm">
                 <button className="text-accent hover:underline" onClick={() => startEdit(p)}>Edit</button>
-                <button className="text-red-600 hover:underline" onClick={() => { if (confirm(`Delete "${p.title}"?`)) del.mutate(p._id); }}>Delete</button>
+                <button className="text-[#ff9a8c] hover:underline" onClick={() => { if (confirm(`Delete "${p.title}"?`)) del.mutate(p._id); }}>Delete</button>
               </div>
             </div>
           ))}

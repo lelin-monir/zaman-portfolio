@@ -40,7 +40,7 @@ export function AdminMessagesPage() {
                 </a>
                 {m.status === 'unread' && <button className="text-sm text-accent hover:underline" onClick={() => patch.mutate({ id: m._id, status: 'read' })}>Mark read</button>}
                 {m.status !== 'archived' && <button className="text-sm text-muted hover:underline" onClick={() => patch.mutate({ id: m._id, status: 'archived' })}>Archive</button>}
-                <button className="text-sm text-red-600 hover:underline" onClick={() => { if (confirm('Delete this message?')) del.mutate(m._id); }}>Delete</button>
+                <button className="text-sm text-[#ff9a8c] hover:underline" onClick={() => { if (confirm('Delete this message?')) del.mutate(m._id); }}>Delete</button>
               </div>
             </article>
           ))}

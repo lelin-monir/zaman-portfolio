@@ -1,8 +1,41 @@
-import { ArrowRight, Download, Mail, MapPin, ArrowUpRight } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Code2,
+  Database,
+  Download,
+  Mail,
+  MapPin,
+  Server,
+  Wrench,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getSite, getProjects, getSkills, getExperience, getEducation } from '../../lib/api';
+import { getSite, getProjects, getSkills } from '../../lib/api';
 import { useSeo, personJsonLd } from '../../lib/seo';
+import { ContactForm } from '../../components/contact/ContactForm';
+
+const serviceIcons = [Code2, Server, Database, Wrench];
+const serviceCopy: Record<string, string> = {
+  Frontend: 'Responsive, accessible interfaces built with React, Next.js, and modern styling.',
+  Backend: 'APIs, authentication, and server-side logic using Node.js and Express.',
+  Database: 'Data modelling, queries, and persistence with MongoDB and MySQL.',
+  Tools: 'The workflow, version control, and deployment tools behind every project.',
+};
+
+function initialsOf(value: string) {
+  return value
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function projectInitials(title: string) {
+  return initialsOf(title.replace(/[^a-zA-Z0-9\s]/g, ' '));
+}
 
 export function HomePage() {
   const { data } = useQuery({
@@ -11,8 +44,8 @@ export function HomePage() {
     staleTime: 60_000,
   });
   const { data: projectsData } = useQuery({
-    queryKey: ['projects', 'featured'],
-    queryFn: () => getProjects('?featured=true'),
+    queryKey: ['projects', 'home'],
+    queryFn: () => getProjects(),
     staleTime: 60_000,
   });
   const { data: skillsData } = useQuery({
@@ -20,28 +53,23 @@ export function HomePage() {
     queryFn: getSkills,
     staleTime: 60_000,
   });
-  const { data: experienceData } = useQuery({
-    queryKey: ['experience'],
-    queryFn: getExperience,
-    staleTime: 60_000,
-  });
-  const { data: educationData } = useQuery({
-    queryKey: ['education'],
-    queryFn: getEducation,
-    staleTime: 60_000,
-  });
 
   const site = data?.data;
-  const featured = projectsData?.data ?? [];
+  const projects = projectsData?.data ?? [];
   const skills = skillsData?.data ?? [];
-  const experience = experienceData?.data ?? [];
-  const education = educationData?.data ?? [];
   const name = site?.ownerName || 'Mohmmad Monir';
   const headline = site?.headline || 'MERN Web Developer';
   const intro =
     site?.shortIntro ||
     'Passionate Full Stack Developer with 3 years of experience crafting scalable, intuitive applications. Skilled in React, Node.js, Express, MongoDB, and the modern ecosystem including Redux, TypeScript, Tailwind, and JWT.';
+  const bio = site?.aboutSummary || site?.shortIntro || intro;
   const ogImage = site?.seoDefaults?.ogImage?.url || site?.profileImage?.url;
+  const initials = initialsOf(name);
+  const location = site?.contact?.showLocation ? site?.contact?.location : '';
+  const socials = site?.socialLinks || {};
+  const selectedProjects = [...projects]
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .slice(0, 3);
 
   useSeo({
     title: site?.ownerName ? `${site.ownerName} | ${site.headline}` : 'Mohmmad Monir | MERN Web Developer',
@@ -66,148 +94,254 @@ export function HomePage() {
     return acc;
   }, {});
 
+  const services = Object.entries(groupedSkills).slice(0, 4);
+  const chipNames = ['React.js', 'Node.js', 'MongoDB', 'TypeScript'];
+  const chips = chipNames.some((chip) => skills.some((skill) => skill.name === chip))
+    ? chipNames.filter((chip) => skills.some((skill) => skill.name === chip)).slice(0, 4)
+    : skills.slice(0, 4).map((skill) => skill.name);
+  const stack = chips.length > 0 ? chips : ['React.js', 'Node.js', 'MongoDB', 'TypeScript'];
+  const contact = site?.contact;
+  const contactLinks = [
+    { label: 'GitHub', href: socials.github },
+    { label: 'LinkedIn', href: socials.linkedin },
+    { label: 'Facebook', href: socials.facebook },
+    { label: 'X', href: socials.x },
+    { label: 'Website', href: socials.website },
+  ].filter((item) => Boolean(item.href));
+
   return (
     <div>
-      <section className="container-shell grid gap-10 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:py-24">
-        <div>
-          <p className="section-kicker">Portfolio</p>
-          <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-            {name}
-            <span className="mt-3 block text-2xl font-medium text-muted sm:text-3xl">
-              Building scalable, intuitive web applications.
-            </span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-muted sm:text-lg">{headline}</p>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-muted">{intro}</p>
+      <section className="hero">
+        <div className="hero__inner">
+          <div className="hero__copy">
+            <p className="eyebrow">{headline}</p>
+            <h1>
+              Hi, I’m <span className="text-accent-deep">{name}</span>.
+            </h1>
+            <p className="hero__tagline">I build scalable, intuitive web applications.</p>
+            <p className="hero__intro">{intro}</p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent/90 dark:text-teal-950"
-            >
-              View Projects <ArrowRight size={16} />
-            </Link>
-            {site?.resume?.url ? (
-              <a
-                href={site.resume.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink hover:bg-surface-2"
-              >
-                <Download size={16} /> Download CV
-              </a>
-            ) : (
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink hover:bg-surface-2"
-              >
-                <Download size={16} /> Request CV
+            <div className="hero__actions">
+              <Link to="/projects" className="btn btn--solid">
+                View projects <ArrowRight size={16} />
               </Link>
+              {site?.resume?.url ? (
+                <a
+                  href={site.resume.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="btn btn--pale"
+                >
+                  <Download size={16} /> Download CV
+                </a>
+              ) : (
+                <Link to="/contact" className="btn btn--pale">
+                  <Download size={16} /> Request CV
+                </Link>
+              )}
+              <Link to="/contact" className="btn btn--dark">
+                <Mail size={16} /> Let’s talk
+              </Link>
+            </div>
+
+            <ul className="hero__tools" aria-label="Core stack">
+              {stack.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+
+            {location && (
+              <p className="hero__location">
+                <MapPin size={14} className="text-accent" /> {location}
+              </p>
             )}
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink"
-            >
-              <Mail size={16} /> Contact
-            </Link>
           </div>
 
-          {site?.contact?.showLocation && site.contact.location && (
-            <p className="mt-8 inline-flex items-center gap-2 text-sm text-muted">
-              <MapPin size={15} className="text-accent" /> {site.contact.location}
+          <div className="hero__visual" aria-hidden="true">
+            <div className="hero-orb">
+              <div className="hero-orb__ring" />
+              <div className="hero-orb__ring hero-orb__ring--2" />
+              <div className="hero-orb__core">
+                <span className="hero-orb__monogram">{initials}</span>
+                <span className="hero-orb__label">MERN Stack</span>
+              </div>
+            </div>
+
+            {stack.slice(0, 4).map((item, index) => (
+              <span key={item} className={`hero-chip hero-chip--${index + 1}`}>
+                {item}
+              </span>
+            ))}
+
+            <div className="hero-code">
+              <div className="hero-code__bar">
+                <span />
+                <span />
+                <span />
+              </div>
+              <code>
+                <span className="tok-key">const</span> developer = {'{'}
+                <br />
+                &nbsp;&nbsp;name: <span className="tok-str">{JSON.stringify(name)}</span>,
+                <br />
+                &nbsp;&nbsp;role: <span className="tok-str">{JSON.stringify(headline)}</span>,
+                <br />
+                &nbsp;&nbsp;stack: <span className="tok-str">'MERN'</span>,
+                <br />
+                &nbsp;&nbsp;focus: <span className="tok-str">'scalable products'</span>,
+                <br />
+                {'}'};
+              </code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" className="site-section site-section--alt">
+        <div className="site-container">
+          <div className="about-grid">
+            <div className="portrait-card">
+              {site?.profileImage?.url ? (
+                <img
+                  src={site.profileImage.url}
+                  alt={site.profileImage.alt || `${name} portrait`}
+                  loading="lazy"
+                />
+              ) : (
+                <div className="portrait-card__monogram">
+                  <span>{initials}</span>
+                  <small>
+                    {headline}
+                    {location ? ` · ${location}` : ''}
+                  </small>
+                </div>
+              )}
+            </div>
+
+            <div className="about-copy">
+              <p className="eyebrow">About me</p>
+              <h2>A full-stack developer focused on real products.</h2>
+              <p>{bio}</p>
+
+              {skills.length > 0 && (
+                <div className="about-tools">
+                  <h3>Core tools</h3>
+                  <ul className="tool-badges">
+                    {skills.slice(0, 10).map((skill) => (
+                      <li key={skill._id}>{skill.name}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link to="/about" className="btn btn--pale">
+                  More about me <ArrowUpRight size={15} />
+                </Link>
+                {site?.resume?.url && (
+                  <a
+                    href={site.resume.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="btn btn--dark"
+                  >
+                    <Download size={15} /> View CV
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="services" className="site-section">
+        <div className="site-container">
+          <div className="section-heading">
+            <p className="eyebrow">Services</p>
+            <h2>What I can help you build.</h2>
+            <p>
+              From the interface people use to the API and database behind it — here is the stack I
+              work with every day.
             </p>
+          </div>
+
+          {services.length === 0 ? (
+            <div className="empty-state">Skills and services will appear here once published.</div>
+          ) : (
+            <div className="service-grid">
+              {services.map(([category, items], index) => {
+                const Icon = serviceIcons[index] || Code2;
+                return (
+                  <article key={category} className="service-card">
+                    <span className="service-card__icon">
+                      <Icon size={20} />
+                    </span>
+                    <span className="service-card__number">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h3>{category} Development</h3>
+                    <p>{serviceCopy[category] || 'Skills and tools in this area of the stack.'}</p>
+                    <div className="service-card__tags">
+                      {items.slice(0, 6).map((item) => (
+                        <span key={item._id}>{item.name}</span>
+                      ))}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           )}
         </div>
-
-        <div className="relative">
-          <div className="card relative overflow-hidden p-6 sm:p-8">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-accent/10 blur-2xl" />
-            <div className="absolute -bottom-8 left-10 h-32 w-32 rounded-full bg-accent/10 blur-2xl" />
-            <p className="section-kicker">At a glance</p>
-            {site?.profileImage?.url && (
-              <img
-                src={site.profileImage.url}
-                alt={site.profileImage.alt || `${name} portrait`}
-                className="mt-5 h-24 w-24 rounded-2xl object-cover ring-1 ring-line"
-              />
-            )}
-            <div className="mt-6 grid gap-5">
-              <Fact label="Focus" value="Practical web products for real workflows" />
-              <Fact label="Background" value="Textile engineering + garment merchandising" />
-              <Fact label="Stack" value="React, Next.js, Node.js, TypeScript, MongoDB" />
-              <Fact label="Contact" value={site?.contact?.email || 'Use the contact form'} />
-            </div>
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-2/70 p-4 text-sm leading-6 text-muted">
-              <span>Have a project or role in mind?</span>
-              <Link to="/contact" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
-                Get in touch <ArrowUpRight size={14} />
-              </Link>
-            </div>
-          </div>
-        </div>
       </section>
 
-      <section className="border-y border-line/70 bg-surface/40">
-        <div className="container-shell grid gap-6 py-14 md:grid-cols-3">
-          <InfoCard
-            title="Textile & Merchandising"
-            body="Grounded in garment operations, buyer communication, and production-aware thinking."
-          />
-          <InfoCard
-            title="Full-Stack Development"
-            body="Building maintainable MERN applications with clear data models and usable interfaces."
-          />
-          <InfoCard
-            title="Practical Problem Solving"
-            body="Focused on tools that reduce manual work and make information easier to act on."
-          />
-        </div>
-      </section>
-
-      <section className="container-shell py-16">
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <p className="section-kicker">Featured work</p>
-            <h2 className="section-title mt-3">Selected projects.</h2>
-          </div>
-          <Link to="/projects" className="hidden text-sm font-medium text-accent hover:underline sm:inline-flex">
-            All projects
-          </Link>
-        </div>
-        <div className="mt-8 card p-8">
-          {featured.length === 0 ? (
-            <div className="text-center">
-              <p className="font-display text-xl text-ink">Project case studies are being prepared.</p>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted">
-                Verified projects with real descriptions, screenshots, and links will appear here soon. No
-                placeholder claims — only confirmed work.
-              </p>
+      <section id="work" className="site-section site-section--alt">
+        <div className="site-container">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="section-heading !mb-0">
+              <p className="eyebrow">My works</p>
+              <h2>Selected projects.</h2>
+              <p>Only verified, published projects are shown here.</p>
             </div>
+            <Link to="/projects" className="btn btn--dark">
+              All projects <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          {selectedProjects.length === 0 ? (
+            <div className="empty-state mt-10">Published projects will appear here.</div>
           ) : (
-            <div className="grid gap-6 text-left md:grid-cols-2">
-              {featured.map((p) => (
-                <article key={p._id} className="overflow-hidden rounded-xl border border-line bg-surface">
-                  {p.coverImage?.url && (
-                    <img
-                      src={p.coverImage.url}
-                      alt={p.coverImage.alt || `${p.title} cover`}
-                      loading="lazy"
-                      className="h-48 w-full object-cover"
-                    />
-                  )}
-                  <div className="p-6">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">{p.category || 'Project'}</p>
-                    <h3 className="mt-3 font-display text-2xl text-ink">{p.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-muted">{p.shortDescription}</p>
-                    {p.technologies?.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {p.technologies.slice(0, 5).map((t) => (
-                          <span key={t} className="rounded-full border border-line bg-surface-2 px-3 py-1 text-xs text-muted">{t}</span>
+            <div className="project-grid mt-10">
+              {selectedProjects.map((project) => (
+                <article key={project._id} className="project-card">
+                  <div className="project-card__preview">
+                    {project.coverImage?.url ? (
+                      <img
+                        src={project.coverImage.url}
+                        alt={project.coverImage.alt || `${project.title} cover`}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="project-card__placeholder">
+                        <span>{projectInitials(project.title)}</span>
+                        <small>{project.category || 'Project'}</small>
+                      </div>
+                    )}
+                    <span className="project-card__category">
+                      {project.category || 'Project'}
+                    </span>
+                  </div>
+                  <div className="project-card__body">
+                    <h3>{project.title}</h3>
+                    <p>{project.shortDescription}</p>
+                    {project.technologies?.length > 0 && (
+                      <div className="project-card__tags">
+                        {project.technologies.slice(0, 4).map((tech) => (
+                          <span key={tech}>{tech}</span>
                         ))}
                       </div>
                     )}
-                    <Link to={`/projects/${p.slug}`} className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline">
-                      View details <ArrowUpRight size={15} />
+                    <Link to={`/projects/${project.slug}`} className="project-card__action">
+                      View case study <ArrowUpRight size={14} />
                     </Link>
                   </div>
                 </article>
@@ -217,115 +351,74 @@ export function HomePage() {
         </div>
       </section>
 
-      {skills.length > 0 && (
-        <section className="border-t border-line/70">
-          <div className="container-shell py-14">
-            <p className="section-kicker">Skills</p>
-            <h2 className="section-title mt-3">Tools and strengths.</h2>
-            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {Object.entries(groupedSkills).map(([category, items]) => (
-                <div key={category}>
-                  <h3 className="text-sm font-semibold text-ink">{category}</h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {items.map((s) => (
-                      <span key={s._id} className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-ink">
-                        {s.name}
-                        {s.proficiencyLabel ? <span className="text-muted"> · {s.proficiencyLabel}</span> : ''}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {(experience.length > 0 || education.length > 0) && (
-        <section className="container-shell py-16">
-          <div className="flex items-end justify-between gap-6">
+      <section id="contact" className="site-section">
+        <div className="site-container">
+          <div className="contact-grid">
             <div>
-              <p className="section-kicker">Journey</p>
-              <h2 className="section-title mt-3">Experience & education.</h2>
-            </div>
-            <Link to="/about" className="text-sm font-medium text-accent hover:underline">
-              Read more
-            </Link>
-          </div>
-          <div className="mt-8 grid gap-8 lg:grid-cols-2">
-            {experience.length > 0 && (
-              <div className="card p-6">
-                <h3 className="font-display text-xl text-ink">Experience</h3>
-                <div className="mt-5 space-y-5">
-                  {experience.slice(0, 3).map((e) => (
-                    <div key={e._id} className="border-l-2 border-accent/30 pl-4">
-                      <p className="font-medium text-ink">{e.role}</p>
-                      <p className="text-sm text-muted">{e.company}{e.location ? ` · ${e.location}` : ''}</p>
-                      <p className="mt-1 text-xs uppercase tracking-wide text-muted">
-                        {e.startDate || 'Date TBD'} — {e.isCurrent ? 'Present' : e.endDate || 'TBD'}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            {education.length > 0 && (
-              <div className="card p-6">
-                <h3 className="font-display text-xl text-ink">Education</h3>
-                <div className="mt-5 space-y-5">
-                  {education.slice(0, 3).map((e) => (
-                    <div key={e._id} className="border-l-2 border-accent/30 pl-4">
-                      <p className="font-medium text-ink">{e.degree || e.field || 'Education'}</p>
-                      <p className="text-sm text-muted">{e.institution}</p>
-                      <p className="mt-1 text-xs uppercase tracking-wide text-muted">
-                        {e.startDate || 'TBD'} — {e.endDate || 'TBD'}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+              <p className="eyebrow">Get in touch</p>
+              <h2 className="page-title !text-[clamp(32px,3.3vw,46px)]">Let’s build something useful.</h2>
+              <p className="page-lead">
+                Have a project, a role, or an idea in mind? Send a message and I’ll get back to you.
+              </p>
 
-      <section className="border-t border-line/70">
-        <div className="container-shell flex flex-col items-start justify-between gap-6 py-14 sm:flex-row sm:items-center">
-          <div>
-            <p className="section-kicker">Contact</p>
-            <h2 className="section-title mt-3">Let’s build something useful.</h2>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-muted">
-              Open to freelance projects, collaboration, and opportunities where textile operations and software
-              meet.
-            </p>
+              <div className="mt-8 space-y-4">
+                {contact?.email && (
+                  <p className="contact-detail">
+                    <strong>Email</strong>
+                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  </p>
+                )}
+                {contact?.phone && (
+                  <p className="contact-detail">
+                    <strong>Phone</strong>
+                    {contact.phone}
+                  </p>
+                )}
+                {location && (
+                  <p className="contact-detail">
+                    <strong>Location</strong>
+                    {location}
+                  </p>
+                )}
+              </div>
+
+              {contactLinks.length > 0 && (
+                <div className="mt-7 flex flex-wrap gap-2.5">
+                  {contactLinks.map(({ label, href }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="btn btn--dark btn--sm"
+                    >
+                      {label} <ArrowUpRight size={13} />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {contact?.formEnabled !== false ? (
+              <ContactForm />
+            ) : (
+              <div className="contact-form">
+                <p className="text-lg font-extrabold text-ink">The message form is currently closed.</p>
+                <p className="mt-3 text-sm leading-7 text-muted">
+                  {contact?.email
+                    ? 'Please reach out by email instead.'
+                    : 'Public contact details will appear here once confirmed.'}
+                </p>
+                {contact?.email && (
+                  <a href={`mailto:${contact.email}`} className="btn btn--solid mt-5">
+                    Email {contact.email}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent/90 dark:text-teal-950"
-          >
-            Contact me <ArrowRight size={16} />
-          </Link>
         </div>
       </section>
-    </div>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="grid grid-cols-[110px_1fr] gap-3 text-sm">
-      <span className="text-muted">{label}</span>
-      <span className="font-medium text-ink break-words">{value}</span>
-    </div>
-  );
-}
-
-function InfoCard({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="p-2">
-      <div className="mb-3 h-px w-10 bg-accent/60" />
-      <h2 className="font-display text-xl text-ink">{title}</h2>
-      <p className="mt-3 text-sm leading-7 text-muted">{body}</p>
     </div>
   );
 }

@@ -1,8 +1,27 @@
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ExternalLink, Github, CheckCircle2, Target, UserRound } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  ExternalLink,
+  Github,
+  Target,
+  UserRound,
+} from 'lucide-react';
 import { getProject, getSite } from '../../lib/api';
 import { useSeo } from '../../lib/seo';
+
+function projectInitials(title: string) {
+  return title
+    .replace(/[^a-zA-Z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
+}
 
 export function ProjectDetailPage() {
   const { slug = '' } = useParams();
@@ -13,167 +32,230 @@ export function ProjectDetailPage() {
     enabled: Boolean(slug),
   });
 
-  const p = data?.data;
+  const project = data?.data;
   const site = siteData?.data;
   const ownerName = site?.ownerName || 'Mohmmad Monir';
 
   useSeo({
-    title: p ? `${p.seo?.title || p.title} | ${ownerName}` : `Project | ${ownerName}`,
-    description: p?.seo?.description || p?.shortDescription,
-    image: p?.coverImage?.url || site?.seoDefaults?.ogImage?.url,
+    title: project ? `${project.seo?.title || project.title} | ${ownerName}` : `Project | ${ownerName}`,
+    description: project?.seo?.description || project?.shortDescription,
+    image: project?.coverImage?.url || site?.seoDefaults?.ogImage?.url,
     path: slug ? `/projects/${slug}` : undefined,
     type: 'article',
-    noindex: !p,
-    jsonLd: p
+    noindex: !project,
+    jsonLd: project
       ? {
           '@context': 'https://schema.org',
           '@type': 'CreativeWork',
-          name: p.title,
-          description: p.shortDescription,
-          url: `${window.location.origin}/projects/${p.slug}`,
-          image: p.coverImage?.url || undefined,
-          datePublished: p.publishedAt || undefined,
-          keywords: (p.technologies || []).join(', ') || undefined,
+          name: project.title,
+          description: project.shortDescription,
+          url: `${window.location.origin}/projects/${project.slug}`,
+          image: project.coverImage?.url || undefined,
+          datePublished: project.publishedAt || undefined,
+          keywords: (project.technologies || []).join(', ') || undefined,
           author: { '@type': 'Person', name: ownerName },
         }
       : undefined,
   });
 
-  if (isLoading) return <div className="container-shell py-16 text-muted">Loading…</div>;
-  if (error || !p) {
+  if (isLoading) {
     return (
-      <div className="container-shell py-16">
-        <p className="text-muted">Project not found or not published.</p>
-        <Link to="/projects" className="mt-4 inline-flex items-center gap-2 text-sm text-accent hover:underline">
-          <ArrowLeft size={15} /> Back to projects
-        </Link>
+      <div className="site-section">
+        <div className="site-container text-muted">Loading project…</div>
       </div>
     );
   }
 
-  const gallery = (p.gallery || []).filter((m) => m?.url);
+  if (error || !project) {
+    return (
+      <div className="site-section">
+        <div className="site-container">
+          <div className="empty-state">
+            <p className="text-lg font-extrabold text-ink">Project not found.</p>
+            <p className="mt-3 text-sm text-muted">It may be unpublished or the link may have changed.</p>
+            <Link to="/projects" className="btn btn--solid mt-6">
+              <ArrowLeft size={15} /> Back to projects
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const gallery = (project.gallery || []).filter((media) => media?.url);
 
   return (
-    <div className="container-shell py-16">
-      <Link to="/projects" className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink">
-        <ArrowLeft size={15} /> Back to projects
-      </Link>
-      <p className="section-kicker mt-8">{p.category || 'Project'}</p>
-      <h1 className="section-title mt-3 max-w-3xl">{p.title}</h1>
-      {p.shortDescription && <p className="mt-5 max-w-3xl text-lg leading-8 text-muted">{p.shortDescription}</p>}
+    <div className="site-section">
+      <div className="site-container">
+        <Link
+          to="/projects"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink"
+        >
+          <ArrowLeft size={15} /> Back to projects
+        </Link>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        {p.liveUrl && (
-          <a href={p.liveUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white dark:text-teal-950">
-            Live site <ExternalLink size={15} />
-          </a>
-        )}
-        {p.sourceUrl && (
-          <a href={p.sourceUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink hover:bg-surface-2">
-            <Github size={15} /> Source
-          </a>
-        )}
-      </div>
+        <div className="mt-8">
+          <span className="inline-block rounded-[3px] bg-accent px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.09em] text-[#080a08]">
+            {project.category || 'Project'}
+          </span>
+          <h1 className="page-title mt-5">{project.title}</h1>
+          {project.shortDescription && <p className="page-lead">{project.shortDescription}</p>}
 
-      {p.coverImage?.url && (
-        <img
-          src={p.coverImage.url}
-          alt={p.coverImage.alt || `${p.title} cover`}
-          className="mt-10 w-full rounded-2xl border border-line object-cover"
-        />
-      )}
-
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-8">
-          {(p.problem || p.role) && (
-            <div className="grid gap-6 sm:grid-cols-2">
-              {p.problem && (
-                <div className="card p-6">
-                  <h2 className="flex items-center gap-2 font-display text-xl text-ink">
-                    <Target size={18} className="text-accent" /> Problem & goal
-                  </h2>
-                  <p className="mt-4 whitespace-pre-line text-sm leading-7 text-muted">{p.problem}</p>
-                </div>
-              )}
-              {p.role && (
-                <div className="card p-6">
-                  <h2 className="flex items-center gap-2 font-display text-xl text-ink">
-                    <UserRound size={18} className="text-accent" /> My role
-                  </h2>
-                  <p className="mt-4 whitespace-pre-line text-sm leading-7 text-muted">{p.role}</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="card p-6 sm:p-8">
-            <h2 className="font-display text-xl text-ink">Overview</h2>
-            <div className="mt-4 whitespace-pre-line text-sm leading-7 text-muted">
-              {p.description || 'Details will be added soon.'}
-            </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="btn btn--solid"
+              >
+                Live site <ExternalLink size={15} />
+              </a>
+            )}
+            {project.sourceUrl && (
+              <a
+                href={project.sourceUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="btn btn--dark"
+              >
+                <Github size={15} /> Source code
+              </a>
+            )}
+            <Link to="/contact" className="btn btn--pale">
+              Discuss a project <ArrowUpRight size={15} />
+            </Link>
           </div>
-
-          {p.features && p.features.length > 0 && (
-            <div className="card p-6 sm:p-8">
-              <h2 className="font-display text-xl text-ink">Features</h2>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm leading-6 text-muted">
-                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-accent" /> {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {gallery.length > 0 && (
-            <div>
-              <h2 className="font-display text-xl text-ink">Screenshots</h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {gallery.map((m, i) => (
-                  <a
-                    key={`${m.url}-${i}`}
-                    href={m.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="overflow-hidden rounded-xl border border-line bg-surface-2"
-                  >
-                    <img
-                      src={m.url}
-                      alt={m.alt || `${p.title} screenshot ${i + 1}`}
-                      loading="lazy"
-                      className="h-56 w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
-                    />
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
-        <aside className="space-y-6">
-          <div className="card p-6">
-            <h2 className="text-sm font-semibold text-ink">Technology</h2>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {(p.technologies?.length ? p.technologies : ['To be confirmed']).map((t) => (
-                <span key={t} className="rounded-full border border-line bg-surface-2 px-3 py-1 text-xs text-muted">
-                  {t}
-                </span>
-              ))}
+        {project.coverImage?.url ? (
+          <img
+            src={project.coverImage.url}
+            alt={project.coverImage.alt || `${project.title} cover`}
+            className="mt-10 w-full rounded-xl border border-line object-cover"
+          />
+        ) : (
+          <div className="mt-10 aspect-[16/7] w-full overflow-hidden rounded-xl border border-line">
+            <div className="project-card__placeholder">
+              <span className="!text-[clamp(48px,7vw,84px)]">{projectInitials(project.title)}</span>
+              <small>{project.category || 'Project'}</small>
             </div>
           </div>
-          {p.publishedAt && (
+        )}
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-8">
+            {(project.problem || project.role) && (
+              <div className="grid gap-6 sm:grid-cols-2">
+                {project.problem && (
+                  <div className="card p-6">
+                    <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+                      <Target size={18} className="text-accent" /> Problem & goal
+                    </h2>
+                    <p className="mt-4 whitespace-pre-line text-sm leading-7 text-muted">
+                      {project.problem}
+                    </p>
+                  </div>
+                )}
+                {project.role && (
+                  <div className="card p-6">
+                    <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+                      <UserRound size={18} className="text-accent" /> My role
+                    </h2>
+                    <p className="mt-4 whitespace-pre-line text-sm leading-7 text-muted">
+                      {project.role}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="card p-6 sm:p-8">
+              <h2 className="text-lg font-extrabold text-ink">Overview</h2>
+              <div className="mt-4 whitespace-pre-line text-sm leading-7 text-muted">
+                {project.description || 'Details will be added soon.'}
+              </div>
+            </div>
+
+            {project.features && project.features.length > 0 && (
+              <div className="card p-6 sm:p-8">
+                <h2 className="text-lg font-extrabold text-ink">Features</h2>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {project.features.map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex items-start gap-2 text-sm leading-6 text-muted"
+                    >
+                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-accent" /> {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {gallery.length > 0 && (
+              <div>
+                <h2 className="text-lg font-extrabold text-ink">Screenshots</h2>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {gallery.map((media, index) => (
+                    <a
+                      key={`${media.url}-${index}`}
+                      href={media.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="overflow-hidden rounded-xl border border-line bg-surface-2"
+                    >
+                      <img
+                        src={media.url}
+                        alt={media.alt || `${project.title} screenshot ${index + 1}`}
+                        loading="lazy"
+                        className="h-56 w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <aside className="space-y-5 lg:sticky lg:top-8 lg:self-start">
             <div className="card p-6">
-              <h2 className="text-sm font-semibold text-ink">Published</h2>
-              <p className="mt-2 text-sm text-muted">
-                {new Date(p.publishedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })}
-              </p>
+              <h2 className="text-sm font-extrabold uppercase tracking-[0.12em] text-ink">
+                Technology
+              </h2>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {(project.technologies?.length ? project.technologies : ['To be confirmed']).map(
+                  (tech) => (
+                    <span
+                      key={tech}
+                      className="rounded border border-line bg-surface-2 px-2.5 py-1 text-xs text-muted"
+                    >
+                      {tech}
+                    </span>
+                  )
+                )}
+              </div>
             </div>
-          )}
-          <div className="rounded-2xl border border-line bg-surface-2/40 p-6 text-sm leading-7 text-muted">
-            Links and claims shown here are only what has been confirmed by the owner.
-          </div>
-        </aside>
+
+            {project.publishedAt && (
+              <div className="card p-6">
+                <h2 className="text-sm font-extrabold uppercase tracking-[0.12em] text-ink">
+                  Published
+                </h2>
+                <p className="mt-2 text-sm text-muted">
+                  {new Date(project.publishedAt).toLocaleDateString(undefined, {
+                    year: 'numeric',
+                    month: 'long',
+                  })}
+                </p>
+              </div>
+            )}
+
+            <div className="rounded-xl border border-line bg-surface-2/50 p-6 text-sm leading-7 text-muted">
+              Links and claims shown here are only what has been confirmed by the owner.
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );

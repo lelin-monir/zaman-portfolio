@@ -16,15 +16,16 @@ export default {
           DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
           soft: 'rgb(var(--accent-soft) / <alpha-value>)',
           ink: 'rgb(var(--accent-ink) / <alpha-value>)',
+          deep: 'rgb(var(--accent-ink) / <alpha-value>)',
         },
       },
       fontFamily: {
-        sans: ['DM Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        display: ['Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       boxShadow: {
-        soft: '0 8px 30px rgba(15, 23, 42, 0.06)',
-        lift: '0 16px 50px rgba(15, 23, 42, 0.10)',
+        soft: '0 14px 34px rgba(0, 0, 0, 0.38)',
+        lift: '0 24px 70px rgba(0, 0, 0, 0.5)',
       },
       borderRadius: {
         xl: '1rem',

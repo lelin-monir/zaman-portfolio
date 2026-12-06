@@ -23,12 +23,12 @@ See `docs/PHASE-1-PLAN.md` for architecture and `docs/DEPLOY.md` for Vercel + Re
 
 ## Features
 
-- Public pages: home (hero, featured projects, grouped skills, journey, contact CTA), about (bio, experience/education, skills, certificates, CV download), projects (search + category filter) + detail (case study, features, gallery), contact.
+- Public pages: a dark, lime-accented portfolio with a fixed profile sidebar, full-height home hero, about/services/works/contact sections, about (bio, journey, skills, certificates, CV download), projects (search + category filter) + detail (case study, features, gallery), and contact.
 - Admin CMS (`/admin`): projects (cover + gallery uploads, case-study fields, per-project SEO), skills, experience (achievements), education, certificates, chat FAQs, messages inbox, site settings (profile photo, CV, social preview image), dashboard.
 - Secure auth: HttpOnly cookie JWT, no public registration, rate limits, origin allowlist.
 - Optional chat assistant: server-side Gemini adapter, quota tracking, published-content-only context, safe fallback.
 - SEO: per-page metadata, canonical URLs, Open Graph/Twitter cards, Person/WebSite/CreativeWork structured data, `robots.txt` and `sitemap.xml`.
-- Performance: route-level code splitting, lazy images, reduced-motion support, light/dark theme.
+- Performance: route-level code splitting, lazy images, reduced-motion support, forced dark theme (no theme toggle).
 
 ## Content
 
