@@ -10,6 +10,7 @@ import { healthRouter } from './routes/health.routes.js';
 import { publicRouter } from './routes/public.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { adminRouter } from './routes/admin.routes.js';
+import { webhookRouter } from './routes/webhook.routes.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiters.js';
@@ -54,12 +55,18 @@ export function createApp() {
   );
 
   app.use(compression());
-  app.use(express.json({ limit: '1mb' }));
-  app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());
 
   app.use('/api', apiLimiter);
   app.use('/api', requireTrustedOrigin);
+
+  // Resend webhooks must receive the raw body for signature verification,
+  // so mount this before express.json().
+  app.use('/api/webhooks', webhookRouter);
+
+  app.use(express.json({ limit: '1mb' }));
+  app.use(express.urlencoded({ extended: false }));
+
   app.use('/api', healthRouter);
   app.use('/api/public', publicRouter);
   app.use('/api/auth', authRouter);

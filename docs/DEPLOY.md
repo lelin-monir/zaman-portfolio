@@ -50,6 +50,12 @@ Do not put secrets in the client or in git. All keys live in the host's environm
 | `CLOUDINARY_*` | cloud name, key, secret, folder |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | server-side only |
 | `OWNER_*`, `SOCIAL_*`, `SITE_PUBLIC_URL` | non-secret profile defaults (the verified content is applied with `content:apply`) |
+| `RESEND_API_KEY` | Resend API key; give it read access if you want inbound email bodies. Empty = no email is sent |
+| `RESEND_FROM_EMAIL` | sender on a domain verified in Resend, e.g. `Portfolio <hello@your-domain>`. With `onboarding@resend.dev` only your own inbox receives mail and auto-replies are skipped |
+| `CONTACT_TO_EMAIL` | where contact-form notifications go (falls back to the site contact email, then `OWNER_EMAIL`) |
+| `EMAIL_AUTO_REPLY` | `true` sends a short, fixed thank-you to the sender; `false` turns it off |
+| `RESEND_WEBHOOK_SECRET` | signing secret of the Resend webhook; required in production for inbound email |
+| `RESEND_INBOUND_ADDRESS` | optional; only store inbound emails sent to this address |
 
 3. After the first deploy, seed the admin once from the Render shell:
 
@@ -96,6 +102,8 @@ npm run seed:content -w server
 - Admin login sets an HttpOnly cookie; browser devtools shows `Secure` and `SameSite=None` in production.
 - Admin CRUD save/edit/delete works for projects, skills, experience, education, certificates, and chat FAQs.
 - Contact form submits and the message appears under Admin → Messages.
+- With Resend configured: the owner gets a notification email, and the sender gets the fixed thank-you (which never repeats what they typed).
+- Inbound email: in Resend, add a webhook for `email.received` pointing to `https://<api-domain>/api/webhooks/resend`, set its signing secret as `RESEND_WEBHOOK_SECRET`, and check that a test email appears under Admin → Messages.
 - Image/CV uploads succeed only when Cloudinary is configured; otherwise a clear error is shown.
 - Chat widget appears only when enabled in Admin → Settings and `GEMINI_API_KEY` is set. It answers from published/visible content and approved FAQs, and falls back when over quota or misconfigured.
 - `https://<client-domain>/robots.txt` and `/sitemap.xml` resolve.

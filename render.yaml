@@ -82,3 +82,15 @@ services:
         value: "200"
       - key: CHAT_MAX_MESSAGE_LENGTH
         value: "1000"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: RESEND_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_INBOUND_ADDRESS
+        sync: false
+      - key: CONTACT_TO_EMAIL
+        sync: false
+      - key: EMAIL_AUTO_REPLY
+        value: "true"

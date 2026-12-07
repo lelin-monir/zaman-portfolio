@@ -14,6 +14,7 @@ import { notFound, badRequest } from '../utils/httpError.js';
 import { uploadImage, uploadDocument } from '../middleware/upload.js';
 import { uploadLimiter } from '../middleware/rateLimiters.js';
 import { uploadBuffer, deleteAsset, shapeMedia, ensureMediaReady } from '../services/media.service.js';
+import { sendAdminReply } from '../services/email.service.js';
 import { env } from '../config/env.js';
 
 export const adminRouter = Router();
@@ -178,6 +179,37 @@ adminRouter.patch('/messages/:id', asyncHandler(async (req, res) => {
   );
   if (!item) throw notFound();
   res.json({ data: item });
+}));
+adminRouter.post('/messages/:id/reply', asyncHandler(async (req, res) => {
+  const body = String(req.body?.body || '').trim();
+  if (!body) throw badRequest('Reply message is required');
+  if (body.length > 4000) throw badRequest('Reply must be 4000 characters or fewer');
+
+  const message = await ContactMessage.findById(req.params.id);
+  if (!message) throw notFound();
+
+  const settings = await getOrCreateSiteSettings();
+  const result = await sendAdminReply({
+    message,
+    body,
+    settings,
+    sentBy: req.user?.email || '',
+  });
+
+  if (!result.ok) {
+    if (result.skipped) throw badRequest('Email is not configured on the server.');
+    throw badRequest(result.error?.message || 'The email could not be sent. Check the Resend configuration.');
+  }
+
+  message.replies.push({
+    body,
+    sentAt: new Date(),
+    resendEmailId: result.id || '',
+    sentBy: req.user?.email || '',
+  });
+  if (message.status === 'unread') message.status = 'read';
+  await message.save();
+  res.json({ data: message });
 }));
 adminRouter.delete('/messages/:id', asyncHandler(async (req, res) => {
   const item = await ContactMessage.findByIdAndDelete(req.params.id);

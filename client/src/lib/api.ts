@@ -93,7 +93,19 @@ export type Education = { _id: string; institution: string; degree?: string; fie
 export type Certificate = { _id: string; title: string; issuer?: string; issueDate?: string; credentialUrl?: string };
 
 export type AdminUser = { id: string; name: string; email: string; role: 'admin' | 'editor' };
-export type ContactMessage = { _id: string; name: string; email: string; subject: string; message: string; status: 'unread'|'read'|'archived'; createdAt: string };
+export type MessageReply = { _id?: string; body: string; sentAt: string; resendEmailId?: string; sentBy?: string };
+export type ContactMessage = {
+  _id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: 'unread' | 'read' | 'archived';
+  source?: 'form' | 'email';
+  messageId?: string;
+  replies?: MessageReply[];
+  createdAt: string;
+};
 
 export const getSite = () => api<{ data: SiteData }>('/public/site');
 export const getHealth = () => api<{ data: { status: string; db: string } }>('/health');
@@ -122,6 +134,8 @@ export const adminCreate = <T>(resource: string, body: any) => api<{ data: T }>(
 export const adminUpdate = <T>(resource: string, id: string, body: any) => api<{ data: T }>(`/admin/${resource}/${id}`, { method: 'PUT', body });
 export const adminDelete = (resource: string, id: string) => api<{ data: { ok: boolean } }>(`/admin/${resource}/${id}`, { method: 'DELETE' });
 export const adminPatch = <T>(resource: string, id: string, body: any) => api<{ data: T }>(`/admin/${resource}/${id}`, { method: 'PATCH', body });
+export const adminReplyMessage = (id: string, body: string) =>
+  api<{ data: ContactMessage }>(`/admin/messages/${id}/reply`, { method: 'POST', body: { body } });
 
 export async function uploadFile(kind: 'image' | 'document', file: File, extra: Record<string, string> = {}) {
   const BASE = import.meta.env.VITE_API_BASE_URL || '/api';
