@@ -94,6 +94,17 @@ export function AdminSettingsPage() {
             <div>
               <label className={label}>Profile image</label>
               <input type="file" accept="image/*" disabled={uploading === 'image'} className="mt-2 block w-full text-sm text-muted" onChange={e => onUploadImage('profile', e.target.files?.[0])} />
+              <input
+                type="url"
+                className={input}
+                placeholder="…or paste an image URL (https://)"
+                aria-label="Profile image URL"
+                value={form.profileImage?.url || ''}
+                onChange={e => {
+                  const url = e.target.value.trim();
+                  set('profileImage', url ? { url, publicId: '', alt: form.profileImage?.alt || form.ownerName || '' } : { url: '', publicId: '', alt: '' });
+                }}
+              />
               {form.profileImage?.url && (
                 <div className="mt-3 flex items-center gap-3">
                   <img src={form.profileImage.url} alt="" className="h-24 w-24 rounded-xl object-cover ring-1 ring-line" />
