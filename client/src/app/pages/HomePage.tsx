@@ -14,6 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getSite, getProjects, getSkills } from '../../lib/api';
 import { useSeo, personJsonLd } from '../../lib/seo';
 import { ContactForm } from '../../components/contact/ContactForm';
+import { AlbumRail } from '../../components/projects/AlbumRail';
 
 const serviceIcons = [Code2, Server, Database, Wrench];
 const serviceCopy: Record<string, string> = {
@@ -350,6 +351,19 @@ export function HomePage() {
           )}
         </div>
       </section>
+
+      {projects.length > 1 && (
+        <section id="shelf" className="site-section album-section">
+          <div className="site-container">
+            <div className="section-heading">
+              <p className="eyebrow">The shelf</p>
+              <h2>Every project, one sleeve each.</h2>
+              <p>Hover or tab to a sleeve to pull the record out, then open it for the full case study.</p>
+            </div>
+          </div>
+          <AlbumRail projects={projects} />
+        </section>
+      )}
 
       <section id="contact" className="site-section">
         <div className="site-container">

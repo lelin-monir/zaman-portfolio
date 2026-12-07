@@ -1400,6 +1400,169 @@
   }
 }
 
+/* Album rail: fanned project sleeves, each with a record tucked inside. */
+.album-section {
+  border-top: 1px solid rgb(var(--line));
+}
+
+.album-rail {
+  --sleeve: clamp(170px, 17vw, 230px);
+  --overlap: calc(var(--sleeve) * -0.38);
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: calc(var(--sleeve) * 0.62) 24px 40px;
+  list-style: none;
+}
+
+.album-rail__item {
+  position: relative;
+  flex: 0 0 var(--sleeve);
+  width: var(--sleeve);
+  transform: translateY(var(--drop)) rotate(var(--tilt));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.album-rail__item + .album-rail__item {
+  margin-left: var(--overlap);
+}
+
+.album-rail__item:hover,
+.album-rail__item:focus-within {
+  z-index: 50 !important;
+  transform: translateY(-14px) rotate(0deg);
+}
+
+/* Spread the sleeves after the active one so its cover is fully visible. */
+.album-rail__item:hover ~ .album-rail__item,
+.album-rail__item:focus-within ~ .album-rail__item {
+  translate: calc(var(--overlap) * -1) 0;
+}
+
+.album-rail__link {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  outline: none;
+}
+
+.album-rail__link:focus-visible .album-rail__sleeve {
+  box-shadow: 0 0 0 3px rgb(var(--accent)), 0 22px 40px rgb(0 0 0 / 0.55);
+}
+
+.album-rail__sleeve {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border: 1px solid rgb(var(--line));
+  border-radius: var(--radius-md);
+  background: rgb(var(--surface));
+  box-shadow: 0 16px 32px rgb(0 0 0 / 0.45);
+}
+
+.album-rail__cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.album-rail__placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background:
+    radial-gradient(circle at 30% 25%, rgb(var(--accent) / 0.22), transparent 60%),
+    rgb(var(--accent-soft));
+  color: rgb(var(--accent-ink));
+  font-size: calc(var(--sleeve) * 0.26);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.album-rail__caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 36px 14px 12px;
+  background: linear-gradient(to top, rgb(var(--bg) / 0.92), transparent);
+}
+
+.album-rail__caption strong {
+  overflow: hidden;
+  color: rgb(var(--ink));
+  font-size: 14px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.album-rail__caption small {
+  color: rgb(var(--accent));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* The record sits behind the sleeve and peeks out of the top. */
+.album-rail__record {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  z-index: 0;
+  display: grid;
+  width: 90%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 31%, rgb(255 255 255 / 0.05) 31.5% 32%, transparent 32.5%),
+    conic-gradient(from 30deg, transparent 0 10%, rgb(255 255 255 / 0.09) 14%, transparent 20% 60%, rgb(255 255 255 / 0.07) 64%, transparent 70%),
+    repeating-radial-gradient(circle, #1d211d 0 1.5px, #2c312b 1.5px 3px);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.5), inset 0 0 0 2px rgb(var(--accent) / 0.18);
+  transform: translateY(-18%);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.album-rail__label {
+  display: grid;
+  width: 34%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--bg)) 0 7%, rgb(var(--accent)) 7.5%);
+  color: rgb(var(--on-accent));
+  font-size: calc(var(--sleeve) * 0.07);
+  font-weight: 800;
+}
+
+.album-rail__item:hover .album-rail__record,
+.album-rail__item:focus-within .album-rail__record {
+  transform: translateY(-60%) rotate(200deg);
+}
+
+@media (max-width: 767px) {
+  .album-rail {
+    --sleeve: 160px;
+    --overlap: -40px;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-inline: 20px;
+    padding-top: 96px;
+  }
+
+  .album-rail__item {
+    scroll-snap-align: center;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
