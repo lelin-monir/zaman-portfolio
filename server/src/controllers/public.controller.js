@@ -103,14 +103,18 @@ export const submitContact = asyncHandler(async (req, res) => {
     ipHash,
   });
 
-  // Notify the owner and optionally acknowledge the sender. Email failures
-  // must never block or fail the public contact form.
-  void deliverContactEmails(
-    { name: req.body.name, email: req.body.email, subject: req.body.subject || '', message: req.body.message },
-    settings
-  )
-    .then((results) => logEmailFailure(results, 'contact-form'))
-    .catch((error) => logger.error({ error }, 'Contact email delivery failed'));
+  // Notify the owner and optionally acknowledge the sender. This is awaited
+  // because serverless hosts (Vercel) may stop work once the reply is sent.
+  // Email failures are logged but never fail the public contact form.
+  try {
+    const results = await deliverContactEmails(
+      { name: req.body.name, email: req.body.email, subject: req.body.subject || '', message: req.body.message },
+      settings
+    );
+    logEmailFailure(results, 'contact-form');
+  } catch (error) {
+    logger.error({ error }, 'Contact email delivery failed');
+  }
 
   res.status(201).json({ data: { ok: true, message: 'Message received. Thank you.' } });
 });

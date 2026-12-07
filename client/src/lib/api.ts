@@ -124,6 +124,10 @@ export const getChatFAQs = () => api<{ data: { _id: string; question: string; an
 
 // Auth/admin
 export const login = (body: { email: string; password: string }) => api<{ data: { user: AdminUser } }>('/auth/login', { method: 'POST', body });
+export const requestLoginLink = (email: string) =>
+  api<{ data: { ok: boolean; message: string } }>('/auth/login-link', { method: 'POST', body: { email } });
+export const verifyLoginLink = (token: string) =>
+  api<{ data: { user: AdminUser } }>('/auth/login-link/verify', { method: 'POST', body: { token } });
 export const logout = () => api<{ data: { ok: boolean } }>('/auth/logout', { method: 'POST' });
 export const me = () => api<{ data: { user: AdminUser } }>('/auth/me');
 export const getDashboard = () => api<{ data: { counts: Record<string, number>; recentMessages?: { _id: string; name: string; email: string; subject: string; status: string; createdAt: string }[] } }>('/admin/dashboard');

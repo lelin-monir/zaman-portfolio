@@ -5,9 +5,12 @@ import { logger } from './logger.js';
 mongoose.set('strictQuery', true);
 
 let connected = false;
+let listening = false;
 
 export async function connectDb() {
   if (connected) return mongoose.connection;
+  if (listening) return connectOnce();
+  listening = true;
   mongoose.connection.on('connected', () => {
     connected = true;
     logger.info('MongoDB connected');
@@ -19,7 +22,10 @@ export async function connectDb() {
   mongoose.connection.on('error', (err) => {
     logger.error({ err }, 'MongoDB connection error');
   });
+  return connectOnce();
+}
 
+async function connectOnce() {
   await mongoose.connect(env.MONGODB_URI, {
     serverSelectionTimeoutMS: 10000,
     maxPoolSize: 10,

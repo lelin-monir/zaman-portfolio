@@ -17,6 +17,12 @@ export const loginLimiter = makeLimiter({
   message: 'Too many login attempts. Please try again later.',
 });
 
+export const loginLinkLimiter = makeLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'Too many sign-in link requests. Please try again later.',
+});
+
 export const contactLimiter = makeLimiter({
   windowMs: 15 * 60 * 1000,
   max: 5,

@@ -1,8 +1,10 @@
 import multer from 'multer';
 import { badRequest } from '../utils/httpError.js';
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_DOC_BYTES = 10 * 1024 * 1024;
+// Vercel rejects request bodies over 4.5 MB, so files stay under 4 MB
+// (the rest of the multipart request needs a little room too).
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+export const MAX_DOC_BYTES = 4 * 1024 * 1024;
 
 const imageMimes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
 const docMimes = new Set(['application/pdf', ...imageMimes]);

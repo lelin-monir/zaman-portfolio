@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../../lib/auth';
-import { ApiRequestError } from '../../../lib/api';
+import { ApiRequestError, requestLoginLink } from '../../../lib/api';
 import { useSeo } from '../../../lib/seo';
 import { Button } from '../../../components/ui/Button';
 
@@ -15,6 +15,8 @@ export function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkMessage, setLinkMessage] = useState('');
 
   if (user) {
     return <Navigate to={loc.state?.from || '/admin'} replace />;
@@ -31,6 +33,24 @@ export function AdminLoginPage() {
       setError(err instanceof ApiRequestError ? err.message : 'Login failed.');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const sendLink = async () => {
+    setError('');
+    setLinkMessage('');
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setError('Enter your admin email above first.');
+      return;
+    }
+    setLinkBusy(true);
+    try {
+      const res = await requestLoginLink(email.trim());
+      setLinkMessage(`${res.data.message} Check your inbox; the link expires in 15 minutes.`);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : 'Could not send the link.');
+    } finally {
+      setLinkBusy(false);
     }
   };
 
@@ -90,6 +110,23 @@ export function AdminLoginPage() {
               {busy ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>
+
+          <div className="mt-6 border-t border-line pt-6">
+            <p className="text-sm leading-6 text-muted">Prefer not to type a password? We’ll email you a link that signs you in.</p>
+            <button
+              type="button"
+              onClick={sendLink}
+              disabled={linkBusy}
+              className="btn btn--pale mt-4 w-full justify-center"
+            >
+              {linkBusy ? 'Sending…' : 'Email me a sign-in link'}
+            </button>
+            {linkMessage && (
+              <p className="mt-3 text-sm leading-6 text-accent" role="status">
+                {linkMessage}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>

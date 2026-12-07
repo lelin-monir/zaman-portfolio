@@ -37,6 +37,14 @@ export function errorHandler(err, req, res, _next) {
     code = 'DUPLICATE';
     const fields = Object.keys(err.keyPattern || {});
     message = fields.length ? `${fields.join(', ')} already exists` : 'Duplicate value';
+  } else if (err?.code === 'LIMIT_FILE_SIZE') {
+    status = 413;
+    code = 'FILE_TOO_LARGE';
+    message = 'That file is too large. Please upload a file under 4 MB.';
+  } else if (err?.type === 'entity.too.large') {
+    status = 413;
+    code = 'BODY_TOO_LARGE';
+    message = 'The request is too large.';
   } else if (err?.type === 'entity.parse.failed') {
     status = 400;
     code = 'INVALID_JSON';

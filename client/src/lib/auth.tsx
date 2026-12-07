@@ -1,11 +1,12 @@
 import { createContext, useContext } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { login as apiLogin, logout as apiLogout, me, type AdminUser } from './api';
+import { login as apiLogin, logout as apiLogout, me, verifyLoginLink, type AdminUser } from './api';
 
 type AuthCtx = {
   user: AdminUser | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithLink: (token: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -27,6 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     user: q.data?.data.user ?? null,
     loading: q.isLoading,
     login: async (email, password) => { await loginMut.mutateAsync({ email, password }); },
+    loginWithLink: async (token) => { qc.setQueryData(['me'], await verifyLoginLink(token)); },
     logout: async () => { await logoutMut.mutateAsync(); },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

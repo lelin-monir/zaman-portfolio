@@ -221,6 +221,28 @@ export async function sendAdminReply({ message, body, settings, sentBy }) {
   return sendEmail({ to: message.email, subject, text, html, replyTo: owner || undefined });
 }
 
+export async function sendLoginLinkEmail({ to, url, minutes, ownerName }) {
+  const name = ownerName || env.OWNER_NAME;
+  const subject = `Your sign-in link for ${name}'s portfolio admin`;
+  const text = [
+    'Use this link to sign in to your portfolio admin:',
+    '',
+    url,
+    '',
+    `It works once and expires in ${minutes} minutes.`,
+    'If you did not ask to sign in, ignore this email; nobody can sign in without the link.',
+  ].join('\n');
+
+  const html = layout({
+    title: 'Sign in to your admin',
+    intro: `Click the button to sign in. The link works once and expires in ${minutes} minutes.`,
+    body: `<p style="margin:0 0 22px;"><a href="${escapeHtml(url)}" style="display:inline-block;padding:13px 22px;border-radius:999px;background:#b6ff3b;color:#080a08;font-size:15px;font-weight:700;text-decoration:none;">Sign in to admin</a></p><p style="margin:0 0 22px;font-size:13px;line-height:1.7;color:#7c847b;word-break:break-all;">Or paste this address into your browser:<br />${escapeHtml(url)}</p>`,
+    footer: 'If you did not ask to sign in, ignore this email. Nobody can sign in without the link.',
+  });
+
+  return sendEmail({ to, subject, text, html });
+}
+
 export async function fetchReceivedEmail(emailId) {
   const resend = getClient();
   if (!resend) throw new Error('Resend is not configured');

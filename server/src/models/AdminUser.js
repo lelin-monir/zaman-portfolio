@@ -15,6 +15,10 @@ const adminUserSchema = new mongoose.Schema(
     role: { type: String, enum: ['admin', 'editor'], default: 'admin' },
     isActive: { type: Boolean, default: true },
     tokenVersion: { type: Number, default: 0 },
+    // Email sign-in link: only a SHA-256 hash of the token is stored, and it is
+    // cleared as soon as the link is used. One link is active at a time.
+    loginLinkHash: { type: String, select: false },
+    loginLinkExpiresAt: { type: Date, select: false },
     lastLoginAt: { type: Date },
   },
   { timestamps: true }

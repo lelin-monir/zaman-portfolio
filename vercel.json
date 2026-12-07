@@ -4,7 +4,11 @@
   "buildCommand": "npm run build -w client",
   "outputDirectory": "client/dist",
   "installCommand": "npm install",
+  "functions": {
+    "api/index.js": { "maxDuration": 30 }
+  },
   "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
     { "source": "/((?!api/|assets/|resume/|favicon\\.svg|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
   ],
   "headers": [

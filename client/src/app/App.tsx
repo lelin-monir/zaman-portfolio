@@ -14,6 +14,7 @@ const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ defa
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage })));
+const AdminLoginVerifyPage = lazy(() => import('./pages/admin/AdminLoginVerifyPage').then((m) => ({ default: m.AdminLoginVerifyPage })));
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage })));
@@ -56,6 +57,14 @@ export function App() {
                 element={
                   <Suspense fallback={<RouteFallback full />}>
                     <AdminLoginPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/admin/login/verify"
+                element={
+                  <Suspense fallback={<RouteFallback full />}>
+                    <AdminLoginVerifyPage />
                   </Suspense>
                 }
               />
