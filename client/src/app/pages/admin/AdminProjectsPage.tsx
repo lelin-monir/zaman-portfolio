@@ -32,6 +32,7 @@ export function AdminProjectsPage() {
   const [uploading, setUploading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [mediaNote, setMediaNote] = useState('');
 
   const save = useMutation({
     mutationFn: (p: any) => p._id ? adminUpdate<Project>('projects', p._id, p) : adminCreate<Project>('projects', p),
@@ -51,21 +52,42 @@ export function AdminProjectsPage() {
     setTechInput('');
     setFeaturesInput('');
     setUploadError('');
+    setMediaNote('');
   };
   const startEdit = (p: any) => {
     setEditing({ ...empty, ...p, seo: { title: '', description: '', ...(p.seo || {}) } });
     setTechInput((p.technologies || []).join(', '));
     setFeaturesInput((p.features || []).join('\n'));
     setUploadError('');
+    setMediaNote('');
   };
+
+  // Images are stored on the project as soon as they change, so an upload is
+  // never lost by leaving the form without clicking Save. A new project has no
+  // id yet; its images are kept when it is first saved.
+  async function persistMedia(patch: { coverImage?: any; gallery?: any[] }) {
+    setEditing((prev: any) => ({ ...prev, ...patch }));
+    if (!editing?._id) {
+      setMediaNote('Click Save to keep this image with the new project.');
+      return;
+    }
+    try {
+      await adminUpdate<Project>('projects', editing._id, patch);
+      qc.invalidateQueries({ queryKey: ['admin', 'projects'] });
+      setMediaNote('Image saved.');
+    } catch (e: any) {
+      setUploadError(e?.message || 'The image uploaded but could not be saved to the project. Click Save to try again.');
+    }
+  }
 
   async function onCover(file?: File) {
     if (!file || !editing) return;
     setUploadError('');
+    setMediaNote('');
     setUploading(true);
     try {
       const res = await uploadFile('image', file, { folder: 'projects', alt: editing.title || '' });
-      setEditing((prev: any) => ({ ...prev, coverImage: { url: res.data.url, publicId: res.data.publicId, alt: prev.title || '' } }));
+      await persistMedia({ coverImage: { url: res.data.url, publicId: res.data.publicId, alt: editing.title || '' } });
     } catch (e: any) {
       setUploadError(e?.message || 'Upload failed. Check CLOUDINARY_* configuration.');
     } finally {
@@ -76,6 +98,7 @@ export function AdminProjectsPage() {
   async function onGallery(files: FileList | null) {
     if (!files || files.length === 0 || !editing) return;
     setUploadError('');
+    setMediaNote('');
     setGalleryUploading(true);
     try {
       const uploaded: { url: string; publicId: string; alt: string }[] = [];
@@ -83,7 +106,7 @@ export function AdminProjectsPage() {
         const res = await uploadFile('image', file, { folder: 'projects/gallery', alt: editing.title || '' });
         uploaded.push({ url: res.data.url, publicId: res.data.publicId, alt: editing.title || '' });
       }
-      setEditing((prev: any) => ({ ...prev, gallery: [...(prev.gallery || []), ...uploaded] }));
+      await persistMedia({ gallery: [...(editing.gallery || []), ...uploaded] });
     } catch (e: any) {
       setUploadError(e?.message || 'Gallery upload failed. Check CLOUDINARY_* configuration.');
     } finally {
@@ -92,7 +115,8 @@ export function AdminProjectsPage() {
   }
 
   const removeGalleryItem = (url: string) => {
-    setEditing((prev: any) => ({ ...prev, gallery: (prev.gallery || []).filter((m: any) => m.url !== url) }));
+    setMediaNote('');
+    void persistMedia({ gallery: (editing.gallery || []).filter((m: any) => m.url !== url) });
   };
 
   return (
@@ -155,12 +179,13 @@ export function AdminProjectsPage() {
             <input type="file" accept="image/*" disabled={uploading} className="mt-2 block w-full text-sm text-muted" onChange={e => onCover(e.target.files?.[0])} />
             {uploading && <p className="mt-1 text-xs text-muted">Uploading…</p>}
             {uploadError && <p className="mt-1 text-xs text-[#ff9a8c]">{uploadError}</p>}
+            {mediaNote && !uploadError && <p className="mt-1 text-xs text-accent" role="status">{mediaNote}</p>}
             {editing.coverImage?.url && (
               <div className="relative mt-3 inline-block">
                 <img src={editing.coverImage.url} alt="" className="h-28 w-44 rounded-xl object-cover ring-1 ring-line" />
                 <button
                   type="button"
-                  onClick={() => setEditing({ ...editing, coverImage: { url: '', publicId: '', alt: '' } })}
+                  onClick={() => { setMediaNote(''); void persistMedia({ coverImage: { url: '', publicId: '', alt: '' } }); }}
                   className="absolute -right-2 -top-2 rounded-full bg-surface p-1 text-[#ff9a8c] ring-1 ring-line"
                   aria-label="Remove cover image"
                 >
