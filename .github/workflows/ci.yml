@@ -17,6 +17,12 @@ jobs:
       - run: npm ci
       - name: Lint (client typecheck + server syntax)
         run: npm run lint
+      - name: Cache MongoDB binary (integration tests)
+        uses: actions/cache@v4
+        with:
+          path: server/node_modules/.cache/mongodb-memory-server
+          key: mongodb-memory-server-${{ hashFiles('package-lock.json') }}
+          restore-keys: mongodb-memory-server-
       - name: Test (server)
         run: npm test
       - name: Build (client)
