@@ -19,7 +19,6 @@ import { contactLimiter, chatLimiter } from '../middleware/rateLimiters.js';
 export const publicRouter = Router();
 
 publicRouter.get('/site', getPublicSite);
-publicRouter.get('/sections', (_req, res) => res.json({ data: [] }));
 publicRouter.get('/skills', getPublicSkills);
 publicRouter.get('/projects', getPublicProjects);
 publicRouter.get('/projects/:slug', getPublicProjectBySlug);

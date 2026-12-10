@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/portfolio-test';
 process.env.JWT_SECRET = 'test-secret-value-that-is-at-least-32-characters';
 
-const { requireRole } = await import('../src/middleware/auth.js');
+const { requireRole, parseTokenExpiryMs } = await import('../src/middleware/auth.js');
 const { requireTrustedOrigin } = await import('../src/middleware/requireTrustedOrigin.js');
 
 function callRole(reqUser, roles) {
@@ -54,6 +54,14 @@ test('requireTrustedOrigin allows server-to-server requests without Origin', () 
 
 test('requireTrustedOrigin allows the configured client origin', () => {
   assertNoError(callOrigin('POST', 'http://localhost:5173'));
+});
+
+test('parseTokenExpiryMs parses jsonwebtoken expiry formats', () => {
+  assert.equal(parseTokenExpiryMs('8h'), 8 * 60 * 60 * 1000);
+  assert.equal(parseTokenExpiryMs('30m'), 30 * 60 * 1000);
+  assert.equal(parseTokenExpiryMs('3600'), 3600 * 1000);
+  assert.equal(parseTokenExpiryMs('7d'), 7 * 24 * 60 * 60 * 1000);
+  assert.equal(parseTokenExpiryMs('garbage'), 8 * 60 * 60 * 1000);
 });
 
 test('requireTrustedOrigin blocks a foreign mutating origin', () => {

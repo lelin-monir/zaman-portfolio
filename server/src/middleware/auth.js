@@ -31,12 +31,22 @@ export function requireRole(...roles) {
   };
 }
 
+// Cookie lifetime follows JWT_EXPIRES_IN (jsonwebtoken `ms` format, or a
+// bare number meaning seconds) so the two can't drift apart.
+export function parseTokenExpiryMs(expiresIn) {
+  const match = /^(\d+)(ms|s|m|h|d|w|y)?$/.exec(String(expiresIn).trim());
+  if (!match) return 8 * 60 * 60 * 1000;
+  const value = Number(match[1]);
+  const multipliers = { ms: 1, s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000, y: 31_536_000_000 };
+  return value * (multipliers[match[2] ?? 's'] ?? 1000);
+}
+
 export function setAuthCookie(res, token) {
   res.cookie(env.COOKIE_NAME, token, {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
     sameSite: env.COOKIE_SAME_SITE,
-    maxAge: 8 * 60 * 60 * 1000,
+    maxAge: parseTokenExpiryMs(env.JWT_EXPIRES_IN),
     path: '/',
   });
 }
