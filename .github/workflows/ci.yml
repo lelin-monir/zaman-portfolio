@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  lint-test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint (client typecheck + server syntax)
+        run: npm run lint
+      - name: Test (server)
+        run: npm test
+      - name: Build (client)
+        run: npm run build
+      - name: Audit (fail on critical/high)
+        run: npm audit --audit-level=high
