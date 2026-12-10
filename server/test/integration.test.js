@@ -127,6 +127,27 @@ test('admin routes require auth and see drafts once authenticated', async () => 
   assert.deepEqual(slugs, ['draft-project', 'published-project']);
 });
 
+test('admin CRUD validates payloads', async () => {
+  const bad = await request(app)
+    .post('/api/admin/skills')
+    .set('Cookie', adminCookie)
+    .send({ name: 123, category: 'Development' });
+  assert.equal(bad.status, 400);
+
+  const missing = await request(app)
+    .post('/api/admin/skills')
+    .set('Cookie', adminCookie)
+    .send({ category: 'Development' });
+  assert.equal(missing.status, 400);
+
+  const ok = await request(app)
+    .post('/api/admin/skills')
+    .set('Cookie', adminCookie)
+    .send({ name: 'TypeScript', category: 'Development', isVisible: true, sortOrder: 1 });
+  assert.equal(ok.status, 201);
+  assert.equal(ok.body.data.name, 'TypeScript');
+});
+
 test('me endpoint returns the logged-in admin', async () => {
   const res = await request(app).get('/api/auth/me').set('Cookie', adminCookie);
   assert.equal(res.status, 200);

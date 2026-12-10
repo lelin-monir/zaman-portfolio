@@ -11,8 +11,10 @@ import { ContactMessage } from '../models/ContactMessage.js';
 import { ChatFAQ } from '../models/ChatFAQ.js';
 import { makeCrudController } from '../controllers/crud.controller.js';
 import { notFound, badRequest } from '../utils/httpError.js';
-import { uploadImage, uploadDocument } from '../middleware/upload.js';
+import { uploadImage, uploadDocument, requireMatchingFileType } from '../middleware/upload.js';
 import { uploadLimiter } from '../middleware/rateLimiters.js';
+import { validateBody } from '../middleware/validate.js';
+import { ADMIN_SCHEMAS, siteSettingsSchema, messageStatusSchema } from '../validators/admin.js';
 import { uploadBuffer, deleteAsset, shapeMedia, ensureMediaReady } from '../services/media.service.js';
 import { sendAdminReply } from '../services/email.service.js';
 import { env } from '../config/env.js';
@@ -22,7 +24,7 @@ export const adminRouter = Router();
 adminRouter.use(requireAuth, requireRole('admin', 'editor'));
 
 function mountCrud(path, Model, options) {
-  const c = makeCrudController(Model, options);
+  const c = makeCrudController(Model, { schema: ADMIN_SCHEMAS[path], ...options });
   adminRouter.get(`/${path}`, c.list);
   adminRouter.get(`/${path}/:id`, c.get);
   adminRouter.post(`/${path}`, c.create);
@@ -97,6 +99,7 @@ adminRouter.get(
 
 adminRouter.put(
   '/site-settings',
+  validateBody(siteSettingsSchema),
   asyncHandler(async (req, res) => {
     const settings = await getOrCreateSiteSettings();
     const allowed = [
@@ -117,6 +120,7 @@ adminRouter.post(
   '/uploads/image',
   uploadLimiter,
   (req, res, next) => uploadImage(req, res, (err) => (err ? next(err) : next())),
+  requireMatchingFileType,
   asyncHandler(async (req, res) => {
     if (!req.file) throw badRequest('No file uploaded');
     ensureMediaReady();
@@ -130,6 +134,7 @@ adminRouter.post(
   '/uploads/document',
   uploadLimiter,
   (req, res, next) => uploadDocument(req, res, (err) => (err ? next(err) : next())),
+  requireMatchingFileType,
   asyncHandler(async (req, res) => {
     if (!req.file) throw badRequest('No file uploaded');
     ensureMediaReady();
@@ -171,7 +176,7 @@ adminRouter.get('/messages/:id', asyncHandler(async (req, res) => {
   if (!item) throw notFound();
   res.json({ data: item });
 }));
-adminRouter.patch('/messages/:id', asyncHandler(async (req, res) => {
+adminRouter.patch('/messages/:id', validateBody(messageStatusSchema), asyncHandler(async (req, res) => {
   const item = await ContactMessage.findByIdAndUpdate(
     req.params.id,
     { status: req.body.status },

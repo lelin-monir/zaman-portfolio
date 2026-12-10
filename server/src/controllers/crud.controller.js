@@ -2,7 +2,9 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { notFound } from '../utils/httpError.js';
 import { makeSlug } from '../utils/slugify.js';
 
-export function makeCrudController(Model, { slugFrom, defaultSort = { sortOrder: 1, createdAt: -1 } } = {}) {
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export function makeCrudController(Model, { slugFrom, schema, defaultSort = { sortOrder: 1, createdAt: -1 } } = {}) {
   const clean = (body) => {
     const out = { ...body };
     delete out._id;
@@ -12,13 +14,22 @@ export function makeCrudController(Model, { slugFrom, defaultSort = { sortOrder:
     return out;
   };
 
+  // Throws ZodError (mapped to 400 by errorHandler) on invalid payloads.
+  // Unknown keys are stripped by Zod, so whole-document form saves are safe.
+  const parse = (body, { partial = false } = {}) => {
+    if (!schema) return clean(body);
+    const result = (partial ? schema.partial() : schema).safeParse(clean(body));
+    if (!result.success) throw result.error;
+    return result.data;
+  };
+
   return {
     list: asyncHandler(async (req, res) => {
       const { status, q } = req.query;
       const filter = {};
       if (status) filter.status = status;
-      if (q && Model.schema.path('title')) filter.title = { $regex: String(q), $options: 'i' };
-      if (q && !Model.schema.path('title') && Model.schema.path('name')) filter.name = { $regex: String(q), $options: 'i' };
+      if (q && Model.schema.path('title')) filter.title = { $regex: escapeRegExp(String(q)), $options: 'i' };
+      if (q && !Model.schema.path('title') && Model.schema.path('name')) filter.name = { $regex: escapeRegExp(String(q)), $options: 'i' };
       const items = await Model.find(filter).sort(defaultSort).lean();
       res.json({ data: items, meta: { total: items.length } });
     }),
@@ -30,7 +41,7 @@ export function makeCrudController(Model, { slugFrom, defaultSort = { sortOrder:
     }),
 
     create: asyncHandler(async (req, res) => {
-      const body = clean(req.body);
+      const body = parse(req.body);
       if (slugFrom && !body.slug && body[slugFrom]) body.slug = makeSlug(body[slugFrom]);
       if (body.status === 'published' && !body.publishedAt) body.publishedAt = new Date();
       const item = await Model.create(body);
@@ -38,7 +49,7 @@ export function makeCrudController(Model, { slugFrom, defaultSort = { sortOrder:
     }),
 
     update: asyncHandler(async (req, res) => {
-      const body = clean(req.body);
+      const body = parse(req.body, { partial: true });
       if (slugFrom && body[slugFrom] && !body.slug) body.slug = makeSlug(body[slugFrom]);
       if (body.status === 'published' && !body.publishedAt) body.publishedAt = new Date();
       if (body.status === 'draft') body.publishedAt = null;
