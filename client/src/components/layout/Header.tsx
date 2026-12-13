@@ -165,8 +165,6 @@ export function Header() {
 
           <p className="site-sidebar__copyright">
             © {year} {name}
-            <br />
-            <Link to="/admin">Admin dashboard</Link>
           </p>
         </div>
       </aside>
@@ -219,9 +217,6 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
-              <Link to="/admin" className="py-3 text-sm font-semibold text-muted">
-                Admin dashboard
-              </Link>
               {site?.resume?.url && (
                 <a
                   href={site.resume.url}
