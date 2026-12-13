@@ -89,7 +89,24 @@ authRouter.post(
           minutes: Math.round(LOGIN_LINK_TTL_MS / 60000),
           ownerName: settings?.ownerName,
         });
-        if (!result?.ok) logger.warn({ reason: result?.reason || result?.error?.message }, 'Sign-in link email was not sent');
+        if (!result?.ok) {
+          // Error level with the Resend detail: the reply below stays generic
+          // (so it cannot reveal which emails have accounts), which makes this
+          // log the only place a broken mail setup is visible.
+          logger.error(
+            {
+              reason: result?.reason,
+              resendError: result?.error
+                ? {
+                    name: result.error.name,
+                    message: result.error.message,
+                    statusCode: result.error.statusCode,
+                  }
+                : undefined,
+            },
+            'Sign-in link email was NOT sent'
+          );
+        }
       } catch (error) {
         logger.error({ error }, 'Sign-in link email failed');
       }

@@ -4,6 +4,7 @@
 import { createApp } from '../server/src/app.js';
 import { connectDb } from '../server/src/config/db.js';
 import { configureCloudinary } from '../server/src/config/cloudinary.js';
+import { emailStatus } from '../server/src/services/email.service.js';
 import { logger } from '../server/src/config/logger.js';
 
 const app = createApp();
@@ -14,6 +15,7 @@ function ensureReady() {
   if (!ready) {
     ready = connectDb()
       .then(() => configureCloudinary())
+      .then(() => logger.info({ email: emailStatus() }, 'Email configuration status'))
       .catch((err) => {
         ready = undefined; // retry on the next request
         throw err;

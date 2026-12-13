@@ -36,8 +36,13 @@ function addressOnly(value = '') {
   return (match ? match[1] : String(value)).trim().toLowerCase();
 }
 
+/** True when the sender uses Resend's shared test address (onboarding@resend.dev). */
+export function isTestSenderAddress(from = env.RESEND_FROM_EMAIL) {
+  return /@resend\.dev$/i.test(addressOnly(from));
+}
+
 function isResendTestSender() {
-  return /@resend\.dev$/i.test(addressOnly(env.RESEND_FROM_EMAIL));
+  return isTestSenderAddress();
 }
 
 export function escapeHtml(value = '') {
@@ -96,7 +101,12 @@ function detailsBlock(rows) {
 export async function sendEmail({ to, subject, text, html, replyTo }) {
   const resend = getClient();
   if (!resend) {
-    logger.warn('Resend is not configured (RESEND_API_KEY missing); email skipped.');
+    // Error level on purpose: the caller still replies success (to avoid
+    // revealing which addresses have accounts), so this log line may be the
+    // only sign that no mail was actually sent.
+    logger.error(
+      'Resend is not configured (RESEND_API_KEY missing); email NOT sent. Set RESEND_API_KEY in this environment (on Vercel: Project Settings > Environment Variables for Production, then redeploy).'
+    );
     return { ok: false, skipped: true, reason: 'not_configured' };
   }
   if (!to) {
@@ -222,6 +232,16 @@ export async function sendAdminReply({ message, body, settings, sentBy }) {
 }
 
 export async function sendLoginLinkEmail({ to, url, minutes, ownerName }) {
+  if (isResendTestSender()) {
+    // onboarding@resend.dev can only deliver to the Resend account owner's
+    // inbox, and that mail often lands in spam. The send below still works
+    // when the admin is the account owner (the common single-owner setup),
+    // but a verified sending domain is needed for reliable delivery.
+    logger.warn(
+      { to },
+      'Sending sign-in link from the Resend test sender (onboarding@resend.dev): only the Resend account owner inbox receives it, often in spam. Verify your own domain in Resend and set RESEND_FROM_EMAIL to an address on it.'
+    );
+  }
   const name = ownerName || env.OWNER_NAME;
   const subject = `Your sign-in link for ${name}'s portfolio admin`;
   const text = [
@@ -298,11 +318,15 @@ export function logEmailFailure(results, context) {
 }
 
 // Exposed for diagnostics in admin/deploy checks without revealing the key.
+// The from address is not secret (it appears in the From header of every
+// received mail), and `configured` lets the site owner verify production
+// email settings from /api/health even when locked out of the admin.
 export function emailStatus() {
   return {
     configured: emailConfigured(),
     inboundConfigured: inboundConfigured(),
     from: env.RESEND_FROM_EMAIL,
+    testSender: isTestSenderAddress(),
     ownerAddressConfigured: Boolean(env.CONTACT_TO_EMAIL || env.OWNER_EMAIL),
     autoReply: env.EMAIL_AUTO_REPLY,
     nodeEnv: isProd ? 'production' : env.NODE_ENV,

@@ -2,12 +2,14 @@ import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { connectDb } from './config/db.js';
 import { configureCloudinary } from './config/cloudinary.js';
+import { emailStatus } from './services/email.service.js';
 import { logger } from './config/logger.js';
 
 async function start() {
   await connectDb();
   const cloudinaryReady = configureCloudinary();
   logger.info({ cloudinaryReady }, 'Cloudinary configuration status');
+  logger.info({ email: emailStatus() }, 'Email configuration status');
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {
